@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>7-on-7 Football</title>
+  <style>
+    body { margin: 0; background: #0b3d0b; overflow: hidden; }
+    canvas { display: block; margin: auto; background: #1e7f1e; }
+  </style>
+</head>
+<body>
+
+<canvas id="gameCanvas" width="900" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let keys = {};
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+// Player (QB)
+let player = { x: 100, y: 250, speed: 3 };
+
+// Ball
+let ball = { x: player.x, y: player.y, vx: 0, vy: 0, thrown: false };
+
+// Receivers
+let receivers = [];
+for (let i = 0; i < 6; i++) {
+  receivers.push({
+    x: 200,
+    y: 60 + i * 60,
+    speed: 2 + Math.random()
+  });
+}
+
+// Defenders
+let defenders = [];
+for (let i = 0; i < 7; i++) {
+  defenders.push({
+    x: 500,
+    y: 50 + i * 60,
+    speed: 1.5
+  });
+}
+
+function drawField() {
+  ctx.fillStyle = "#1e7f1e";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = "white";
+  for (let i = 0; i < canvas.width; i += 100) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i, canvas.height);
+    ctx.stroke();
+  }
+}
+
+function movePlayer() {
+  if (keys["w"]) player.y -= player.speed;
+  if (keys["s"]) player.y += player.speed;
+  if (keys["a"]) player.x -= player.speed;
+  if (keys["d"]) player.x += player.speed;
+}
+
+function throwBall() {
+  if (keys[" "] && !ball.thrown) {
+    ball.vx = 6;
+    ball.vy = 0;
+    ball.thrown = true;
+  }
+}
+
+function updateBall() {
+  if (ball.thrown) {
+    ball.x += ball.vx;
+    ball.y += ball.vy;
+  } else {
+    ball.x = player.x;
+    ball.y = player.y;
+  }
+}
+
+function moveReceivers() {
+  receivers.forEach(r => {
+    r.x += r.speed;
+  });
+}
+
+function moveDefenders() {
+  defenders.forEach(d => {
+    if (ball.thrown) {
+      if (d.x > ball.x) d.x -= d.speed;
+      if (d.y < ball.y) d.y += d.speed;
+      if (d.y > ball.y) d.y -= d.speed;
+    }
+  });
+}
+
+function drawPlayers() {
+  // QB
+  ctx.fillStyle = "blue";
+  ctx.fillRect(player.x, player.y, 10, 10);
+
+  // Receivers
+  ctx.fillStyle = "cyan";
+  receivers.forEach(r => ctx.fillRect(r.x, r.y, 10, 10));
+
+  // Defenders
+  ctx.fillStyle = "red";
+  defenders.forEach(d => ctx.fillRect(d.x, d.y, 10, 10));
+
+  // Ball
+  ctx.fillStyle = "brown";
+  ctx.fillRect(ball.x, ball.y, 6, 6);
+}
+
+function gameLoop() {
+  drawField();
+  movePlayer();
+  throwBall();
+  updateBall();
+  moveReceivers();
+  moveDefenders();
+  drawPlayers();
+
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
